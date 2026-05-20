@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tracker {
+  id            Int       @id @default(autoincrement())
+  name          String
+  url           String    @unique
+  status        String    @default("active")
+  inStock       Boolean   @default(false)
+  lastChecked   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  history       History[]
+}
+
+model History {
+  id          Int      @id @default(autoincrement())
+  trackerId   Int
+  event       String
+  createdAt   DateTime @default(now())
+
+  tracker Tracker @relation(fields: [trackerId], references: [id], onDelete: Cascade)
+}
